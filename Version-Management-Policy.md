@@ -1,4 +1,3 @@
-# Version Management Policy  
 **Project:** paytrace  
 **Strategy:** Multi-Repository Microservices  
 **Standard:** Semantic Versioning (SemVer 2.0.0)
