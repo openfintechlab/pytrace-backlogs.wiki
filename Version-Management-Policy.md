@@ -23,11 +23,11 @@ It ensures:
 
 All services follow **Semantic Versioning (SemVer)**:
 
-MAJOR.MINOR.PATCH
+`MAJOR.MINOR.PATCH`
 
 Example:
 
-1.4.2
+`1.4.2`
 
 | Component | Meaning |
 |------------|----------|
