@@ -42,5 +42,35 @@ $ | End of string
 
 </body></html><!--EndFragment-->
 
-
 </div>
+
+### 2.2 Naming Structure
+```
+OFTL_<SCOPE>_<CONFIG_KEY>[_SECRET]
+
+```
+
+Components:
+- OFTL → OpenFintechLab global prefix
+- SCOPE → Either COMMON or specific service name
+- CONFIG_KEY → Functional configuration identifier
+- _SECRET → Optional suffix for sensitive values
+
+### 2.3 Valid Examples
+```
+OFTL_COMMON_LOG_LEVEL
+OFTL_COMMON_ENVIRONMENT
+OFTL_SCA_DATABASE_URL
+OFTL_SCA_DATABASE_PASSWORD_SECRET
+OFTL_GATEWAY_JWT_PRIVATE_KEY_SECRET
+OFTL_RABBITMQ_HOST
+
+```
+### 2.4 Invalid Examples
+```
+oftl_common_log_level          # lowercase not allowed
+OFTL-DB-URL                    # hyphen not allowed
+OPENFINTECH_DB_URL             # incorrect prefix
+OFTL_COMMON_SECRET_KEY         # should end with _SECRET
+
+```
