@@ -16,6 +16,7 @@ ensure:
 
 ---
 
+
 ## 2. Naming Convention
 
 All environment variables **must** follow the regex pattern:
@@ -74,3 +75,20 @@ OPENFINTECH_DB_URL             # incorrect prefix
 OFTL_COMMON_SECRET_KEY         # should end with _SECRET
 
 ```
+---
+## 3. Environment Variables Classification 
+Environment variables are grouped into two main categories:
+1. Common Variables
+2. Service-Specific Variables
+
+## 4. Commmon Environment Variables
+
+| Variable                     | Description                    | Required | Example                  |
+| ---------------------------- | ------------------------------ | -------- | ------------------------ |
+| `OFTL_LOG_LEVEL`      | Application logging level      | Yes      | `INFO`, `DEBUG`, `ERROR` |
+| `OFTL_SERVICE_NAME`   | Logical service name           | No      | `paytrace-sca-service`   |
+| `OFTL_LOG_FORMAT`     | Log format                     | No       | defaults to `[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s` |
+
+
+
+
