@@ -134,6 +134,53 @@ No transport metadata is embedded in the JSON.
 | 409  | Idempotency conflict  |
 | 500  | Internal error        |
 
+--
+# cURL Examples
+## Example 1 - Validation request
+```bash
+curl -X POST "https://api.paytrace.example.com/sca/v1/validate" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+  -H "X-Transaction-Id: a2f0f2b7-4a5b-4c3b-bc16-2f9e1ab5c9a1" \
+  -H "X-Correlation-Id: 7c2d5b1e-3b2a-4c1b-8c34-6f1a8b2d9e10" \
+  -H "X-Request-Id: b6d02b87-48f8-4b2e-90b5-4bdf3d83be9f" \
+  -H "Idempotency-Key: idem-20260222-000001" \
+  -H "Accept-Language: en-US" \
+  -H "X-Client-Id: SIB-DWH" \
+  -H "X-Channel: H2H" \
+  --data '{
+    "payload": {
+      "fileName": "PAYMENTS_20260221.xml",
+      "format": "ISO20022_PAIN.001",
+      "checksum": "SHA256:9c2e...b71f",
+      "recordsCount": 1250
+    }
+  }'
+```
+## Example 2 - Payment Initiation
+```bash
+curl -X POST "https://api.paytrace.example.com/sca/v1/validate" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+  -H "X-Transaction-Id: a2f0f2b7-4a5b-4c3b-bc16-2f9e1ab5c9a1" \
+  -H "X-Correlation-Id: 7c2d5b1e-3b2a-4c1b-8c34-6f1a8b2d9e10" \
+  -H "X-Request-Id: b6d02b87-48f8-4b2e-90b5-4bdf3d83be9f" \
+  -H "Idempotency-Key: idem-20260222-000001" \
+  -H "Accept-Language: en-US" \
+  -H "X-Client-Id: SIB-DWH" \
+  -H "X-Channel: H2H" \
+  --data '{
+    "payload": {
+      "fileName": "PAYMENTS_20260221.xml",
+      "format": "ISO20022_PAIN.001",
+      "checksum": "SHA256:9c2e...b71f",
+      "recordsCount": 1250
+    }
+  }'
+```
+
 # APPENDIX
 ## Governance Rules for PayTrace
 1. Gateway must auto-generate:
