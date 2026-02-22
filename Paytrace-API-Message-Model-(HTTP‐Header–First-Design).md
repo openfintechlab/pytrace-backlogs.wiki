@@ -134,6 +134,104 @@ No transport metadata is embedded in the JSON.
 | 409  | Idempotency conflict  |
 | 500  | Internal error        |
 
+---
+# 6. PayTrace Standard Result Codes
+
+Below is a suggested common result code catalog for PayTrace APIs.
+
+> Format: `PT-XXXX`
+
+---
+
+## ✅ Success Codes
+
+| Code       | Description                              |
+|------------|------------------------------------------|
+| PT-0000    | Operation completed successfully         |
+| PT-0001    | Request processed successfully           |
+| PT-0200    | Resource retrieved successfully          |
+| PT-0201    | Resource created successfully            |
+| PT-0202    | Request accepted for processing          |
+| PT-0204    | No content available                     |
+
+---
+
+## ⚠️ Business Validation Errors (4xxx Range)
+
+| Code        | Description                                              |
+|-------------|----------------------------------------------------------|
+| PT-1400     | Invalid request payload                                  |
+| PT-1401     | Missing required field                                   |
+| PT-1402     | Validation failed                                        |
+| PT-1403     | Unsupported message format                               |
+| PT-1404     | Business rule violation                                  |
+| PT-1405     | Duplicate transaction detected                           |
+| PT-1406     | Idempotency key conflict                                 |
+| PT-1407     | Invalid transaction state                                |
+| PT-1408     | Amount exceeds allowed limit                             |
+| PT-1409     | Currency not supported                                   |
+
+---
+
+## 🔐 Authentication & Authorization (15xx Range)
+
+| Code        | Description                                |
+|-------------|--------------------------------------------|
+| PT-1501     | Authentication failed                      |
+| PT-1502     | Authorization denied                       |
+| PT-1503     | Access token expired                       |
+| PT-1504     | Invalid client credentials                 |
+
+---
+
+## 🔄 Processing & Integration Errors (16xx–17xx Range)
+
+| Code        | Description                                          |
+|-------------|------------------------------------------------------|
+| PT-1600     | Downstream system unavailable                        |
+| PT-1601     | Timeout while calling external service               |
+| PT-1602     | Message routing failure                              |
+| PT-1603     | File processing failed                               |
+| PT-1604     | Partial processing completed with warnings           |
+
+---
+
+## 💾 Data & Technical Errors (18xx Range)
+
+| Code        | Description                                  |
+|-------------|----------------------------------------------|
+| PT-1800     | Database error                               |
+| PT-1801     | Data integrity violation                     |
+| PT-1802     | Resource not found                           |
+| PT-1803     | Conflict detected                            |
+
+---
+
+## ❌ System Errors (19xx–50xx Range)
+
+| Code        | Description                                  |
+|-------------|----------------------------------------------|
+| PT-1900     | Internal processing error                    |
+| PT-1901     | Unexpected system exception                  |
+| PT-1902     | Service temporarily unavailable              |
+| PT-5000     | Critical system failure                      |
+
+---
+
+# 7. Code Strategy Guidelines
+
+- 0000–0999 → Success
+- 1400–1499 → Validation & Business Rules
+- 1500–1599 → Authentication / Authorization
+- 1600–1799 → Integration / Processing
+- 1800–1899 → Data & Persistence
+- 1900+      → System / Technical failures
+
+All result codes:
+- Must remain stable once published
+- Must not expose internal implementation details
+- Should be localized using `Accept-Language`
+- Should be documented in a centralized PayTrace Result Code Registry
 --
 # cURL Examples
 ## Example 1 - Validation request
