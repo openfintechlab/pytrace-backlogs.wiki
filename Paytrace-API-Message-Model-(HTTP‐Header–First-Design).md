@@ -58,7 +58,7 @@ No transport metadata is embedded in the JSON.
 | `Authorization` | OAuth2 Bearer token |
 | `X-Transaction-Id` | Stable business transaction ID (UUID/ULID) |
 | `X-Correlation-Id` | End-to-end flow correlation ID |
-| `X-Request-Id` | Unique per HTTP request attempt |
+| `X-Session-Id` | Session ID which will be used for corelating the requests from session |
 | `Idempotency-Key` | Required for POST/PUT/PATCH state-changing operations |
 | `Accept-Language` | Localization (e.g., en-US, ar-AE) |
 | `Content-Type` | application/json |
