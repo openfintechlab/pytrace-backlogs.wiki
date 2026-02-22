@@ -119,3 +119,32 @@ No transport metadata is embedded in the JSON.
   ]
 }
 ```
+
+> `result.code` is a PayTrace business code (`PT-XXXX`) and does not replace HTTP status.
+
+# 5. HTTP Status Code
+| HTTP | Meaning               |
+|------|-----------------------|
+| 200  | Successful            |
+| 201  | Created               |
+| 202  | Accepted (async)      |
+| 400  | Validation error      |
+| 401  | Unauthorized          |
+| 403  | Forbidden             |
+| 409  | Idempotency conflict  |
+| 500  | Internal error        |
+
+# APPENDIX
+## Governance Rules for PayTrace
+1. Gateway must auto-generate:
+- X-Correlation-Id if missing
+- X-Request-Id if missing
+2. All downstream services must propagate:
+- X-Transaction-Id
+- X-Correlation-Id
+- X-Request-Id
+3. Idempotency-Key must be persisted with:
+- Request hash
+- Transaction ID
+- Expiry timestamp
+4. No business logic should depend on JSON meta fields — all control must come from headers.
