@@ -105,3 +105,18 @@ track -->|Read/Write Status & Audit| db
 writer -->|Write Response File| fs
 client -->|Query Status / Audit| track
 ```
+
+## List of Containers
+
+
+Container ID | Container Name | Type | Core Responsibility | Key Functionalities | Persistence | Messaging Role
+-- | -- | -- | -- | -- | -- | --
+PAYTRC-CORE-001 | paytrace-file-ingest | Application Container | File intake and structural validation | • Watches mounted input folder• Detects CSV payment files• Validates file structure & schema• Splits file into transaction-level messages• Publishes transaction events to RabbitMQ• Archives input file with timestamp | No (stateless) | Publisher (Transaction Events)
+PAYTRC-CORE-002 | paytrace-orchestrator | Application Container | Saga coordination & workflow control | • Consumes transaction events• Initiates and manages Saga lifecycle• Publishes processing commands• Tracks workflow state transitions• Supports compensating actions (future-ready) | Yes (Saga State) | Consumer + Publisher
+PAYTRC-CORE-003 | paytrace-payment-processor | Application Container | Business validation and within-bank execution | • Consumes processing commands• Validates business rules• Executes debit/credit logic (within-bank)• Publishes processing result events | Yes (Transaction Records) | Consumer + Publisher
+PAYTRC-CORE-004 | paytrace-tracker | Application Container (REST API) | Status tracking and audit exposure | • Exposes REST API for transaction status• Provides audit trail access• Reads transaction lifecycle state• Supports operational queries | Yes (Read/Write Status & Audit Logs) | Primarily DB-driven (Event subscription optional future enhancement)
+PAYTRC-CORE-005 | paytrace-response-writer | Application Container | Response file generation | • Consumes final transaction results• Aggregates file-level outcomes• Generates response CSV file• Writes output file to response directory | No (stateless; event-driven) | Consumer
+PAYTRC-EVENTHUB-006 | RabbitMQ | Infrastructure Container | Asynchronous messaging backbone | • Queues transaction events• Routes Saga commands• Enables loose coupling• Ensures delivery guarantees | No | Central Message Broker
+PAYTRC-DB-007 | PostgreSQL | Infrastructure Container | System of record | • Stores Saga state• Stores transaction records• Stores audit logs• Supports status queries | Yes | Not Applicable
+
+
