@@ -108,15 +108,16 @@ client -->|Query Status / Audit| track
 
 ## List of Containers
 
+<div style="font-size: 6px;">
 
-Container ID | Container Name | Type | Core Responsibility | Key Functionalities | Persistence | Messaging Role
--- | -- | -- | -- | -- | -- | --
-PAYTRC-CORE-001 | paytrace-file-ingest | Application Container | File intake and structural validation | • Watches mounted input folder• Detects CSV payment files• Validates file structure & schema• Splits file into transaction-level messages• Publishes transaction events to RabbitMQ• Archives input file with timestamp | No (stateless) | Publisher (Transaction Events)
-PAYTRC-CORE-002 | paytrace-orchestrator | Application Container | Saga coordination & workflow control | • Consumes transaction events• Initiates and manages Saga lifecycle• Publishes processing commands• Tracks workflow state transitions• Supports compensating actions (future-ready) | Yes (Saga State) | Consumer + Publisher
-PAYTRC-CORE-003 | paytrace-payment-processor | Application Container | Business validation and within-bank execution | • Consumes processing commands• Validates business rules• Executes debit/credit logic (within-bank)• Publishes processing result events | Yes (Transaction Records) | Consumer + Publisher
-PAYTRC-CORE-004 | paytrace-tracker | Application Container (REST API) | Status tracking and audit exposure | • Exposes REST API for transaction status• Provides audit trail access• Reads transaction lifecycle state• Supports operational queries | Yes (Read/Write Status & Audit Logs) | Primarily DB-driven (Event subscription optional future enhancement)
-PAYTRC-CORE-005 | paytrace-response-writer | Application Container | Response file generation | • Consumes final transaction results• Aggregates file-level outcomes• Generates response CSV file• Writes output file to response directory | No (stateless; event-driven) | Consumer
-PAYTRC-EVENTHUB-006 | RabbitMQ | Infrastructure Container | Asynchronous messaging backbone | • Queues transaction events• Routes Saga commands• Enables loose coupling• Ensures delivery guarantees | No | Central Message Broker
-PAYTRC-DB-007 | PostgreSQL | Infrastructure Container | System of record | • Stores Saga state• Stores transaction records• Stores audit logs• Supports status queries | Yes | Not Applicable
+| Container ID            | Container Name                 | Type                             | Core Responsibility                       | Key Functionalities | Persistence | Messaging Role |
+|------------------------|--------------------------------|----------------------------------|-------------------------------------------|---------------------|------------|----------------|
+| **PAYTRC-CORE-001**     | **paytrace-file-ingest**       | Application Container            | File intake and structural validation     | • Watches mounted input folder<br>• Detects CSV payment files<br>• Validates file structure & schema<br>• Splits file into transaction-level messages<br>• Publishes transaction events<br>• Archives input file with timestamp | No (Stateless) | Publisher (Transaction Events) |
+| **PAYTRC-CORE-002**     | **paytrace-orchestrator**      | Application Container            | Saga coordination & workflow control      | • Consumes transaction events<br>• Manages Saga lifecycle<br>• Publishes processing commands<br>• Tracks workflow state transitions<br>• Supports compensating logic (future-ready) | Yes (Saga State) | Consumer + Publisher |
+| **PAYTRC-CORE-003**     | **paytrace-payment-processor** | Application Container            | Business validation and payment execution | • Consumes processing commands<br>• Validates business rules<br>• Executes within-bank debit/credit logic<br>• Publishes processing results | Yes (Transaction Records) | Consumer + Publisher |
+| **PAYTRC-CORE-004**     | **paytrace-tracker**           | Application Container (REST API) | Status tracking and audit exposure        | • Provides REST API for status lookup<br>• Exposes audit trail<br>• Reads lifecycle state<br>• Supports operational monitoring | Yes (Status & Audit Logs) | Primarily DB-driven |
+| **PAYTRC-CORE-005**     | **paytrace-response-writer**   | Application Container            | Response file generation                  | • Consumes final transaction results<br>• Aggregates file-level outcomes<br>• Generates response CSV<br>• Writes output file to response directory | No (Stateless) | Consumer |
+| **PAYTRC-EVENTHUB-001** | **RabbitMQ**                   | Infrastructure Container         | Asynchronous messaging backbone           | • Queues transaction events<br>• Routes Saga commands<br>• Enables loose coupling<br>• Ensures reliable delivery | No | Central Message Broker |
+| **PAYTRC-DB-001**       | **PostgreSQL**                 | Infrastructure Container         | System of record                          | • Stores Saga state<br>• Stores transaction records<br>• Stores audit logs<br>• Supports status queries | Yes | Not Applicable |
 
-
+</div>
