@@ -53,65 +53,58 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  %% =========================
-  %% People / External Systems
-  %% =========================
-  corpClient["Corporate Client\n(Ops User / Client System)"]
-  bankCBS["Core Banking API\n(Simulator in alpha)"]
-  rabbitmq["RabbitMQ\n(AMQP Broker)"]
-  keycloak["Keycloak\n(OAuth2/OIDC)"]
-  postgres["PostgreSQL\n(Tracker DB)"]
-  inFolder["Input Folder\n(Mounted Volume)"]
-  archiveFolder["Archive Folder\n(Mounted Volume)"]
-  outFolder["Output Folder\n(Mounted Volume)"]
 
-  %% =========================
-  %% PayTrace System Boundary
-  %% =========================
-  subgraph PayTrace["PayTrace (C4 - Level 2 Containers)"]
-    ingest["paytrace-file-ingest\nFile Watcher / Ingestion Service\n- Watches input folder\n- Detects CSV payment file\n- Splits into txn messages\n- Publishes to RabbitMQ\n- Archives input file\n- Emits file received/parsed events"]
+%% =========================
+%% External Actors / Systems
+%% =========================
+client[Corporate Client / Ops User]
+fs[(Bank File System\nInput/Output Folders)]
 
-    orchestrator["paytrace-orchestrator\nSaga Coordinator\n- Coordinates per file/txn\n- Tracks pending/processed/failed\n- Emits file completed event\n- Triggers response generation"]
+%% =========================
+%% PayTrace Boundary
+%% =========================
+subgraph paytrace[PayTrace Platform]
+  ingest[paytrace-file-ingest
+  File Watcher / Ingestion Service]
+  orch[paytrace-orchestrator
+  Saga Coordinator]
+  proc[paytrace-payment-processor
+  Within-bank Transfer Processor]
+  track[paytrace-tracker
+  Status & Audit API]
+  writer[paytrace-response-writer
+  Response File Generator]
 
-    processor["paytrace-payment-processor\nWithin-bank Transfer Processor\n- Consumes payments.within_bank\n- De-dup checks (txnId + rules)\n- Calls Core Banking API\n- Publishes result + status updates"]
+  mq[(RabbitMQ)]
+  db[(PostgreSQL)]
+end
 
-    tracker["paytrace-tracker\nStatus & Audit API\n- REST status (file + txn)\n- Persists status timeline\n- Stores correlation/file/txn IDs\n- End-to-end visibility backbone"]
+%% =========================
+%% File-driven flow
+%% =========================
+fs -->|Drop CSV Payment File| ingest
+ingest -->|Archive input file| fs
 
-    responseWriter["paytrace-response-writer\nResponse File Generator\n- Waits for file completed\n- Pulls final status from DB\n- Writes response CSV to output\n- Optionally archives responses"]
-  end
+%% =========================
+%% Messaging / Saga flow
+%% =========================
+ingest -->|Publish Transaction Events| mq
+mq -->|Consume Events| orch
+orch -->|Publish Processing Commands| mq
+mq -->|Consume Commands| proc
+proc -->|Publish Processing Results| mq
+mq -->|Consume Final Results| writer
 
-  %% =========================
-  %% External interactions
-  %% =========================
+%% =========================
+%% Persistence
+%% =========================
+orch -->|Persist Saga State| db
+proc -->|Persist Transaction Records| db
+track -->|Read/Write Status & Audit| db
 
-  %% Client -> Tracker (query status)
-  corpClient -->|"Query status\n(REST/HTTPS)"| tracker
-
-  %% Auth (optional depiction)
-  corpClient -->|"Authenticate / get token\n(OIDC)"| keycloak
-  tracker -->|"Validate JWT\n(OIDC/JWKS)"| keycloak
-
-  %% Ingestion: folder -> ingest -> queue
-  inFolder -->|"Detect new CSV\n(read file)"| ingest
-  ingest -->|"Archive input file\n(with timestamp)"| archiveFolder
-  ingest -->|"Publish txn messages\n(route by type)"| rabbitmq
-  ingest -->|"Publish file events\nfile.received / file.parsed"| rabbitmq
-
-  %% Orchestration: consumes events and coordinates
-  rabbitmq -->|"Consume file/txn events"| orchestrator
-  orchestrator -->|"Publish coordination events\n(txn.start / file.completed)"| rabbitmq
-
-  %% Processing: consume payment queue, call CBS, publish results
-  rabbitmq -->|"Consume payments.within_bank"| processor
-  processor -->|"Sync call"| bankCBS
-  processor -->|"Publish processing results\n(txn.succeeded/failed + details)"| rabbitmq
-
-  %% Tracker: consume status events and persist timeline
-  rabbitmq -->|"Consume status events\n(file/txn state updates)"| tracker
-  tracker -->|"Persist status/audit timeline"| postgres
-
-  %% Response Writer: generate output files
-  rabbitmq -->|"Consume file.completed"| responseWriter
-  responseWriter -->|"Read final status\n(by fileId)"| postgres
-  responseWriter -->|"Write response CSV"| outFolder
-  responseWriter -->|"Optionally archive response"| archiveFolder
+%% =========================
+%% Response + Tracking
+%% =========================
+writer -->|Write Response File| fs
+client -->|Query Status / Audit| track
+```
