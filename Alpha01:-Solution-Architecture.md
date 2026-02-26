@@ -48,9 +48,6 @@ flowchart LR
 
 # PayTrace – C4 Container Diagram (Level 2) – alpha-0.1 
 
-> Purpose: Show the **minimum viable runtime containers** for PayTrace alpha-0.1 and how they interact.
-> This diagram is GitHub-renderable Mermaid.
-
 ```mermaid
 flowchart LR
 
