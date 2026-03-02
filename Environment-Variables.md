@@ -90,7 +90,18 @@ Environment variables are grouped into two main categories:
 | `OFTL_SERVICE_NAME`   | Logical service name           | No      | `paytrace-sca-service`   |
 | `OFTL_LOG_FORMAT`     | Log format                     | No       | defaults to `[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s` |
 
-# 5 Example Full `.env` Template
+---
+## 5. Service Component Specific Environment Variable
+
+### CSV File Watcher Specific Environment variables
+
+| Variable                     | Description                    | Required | Example                  |
+| ---------------------------- | ------------------------------ | -------- | ------------------------ |
+| `OFTL_FWCSV_ROOTDIR`      | CSV File watcher root folder      | Yes      | \paytrace |
+
+---
+
+# 6. Example Full `.env` Template
 ```bash
 OFTL_SCA_CONTEXT_ROOT="/sca"
 OFTL_SCA_VERSION="1"
