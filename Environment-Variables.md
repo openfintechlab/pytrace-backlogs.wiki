@@ -76,10 +76,82 @@ OFTL_COMMON_SECRET_KEY         # should end with _SECRET
 
 ```
 ---
-## 3. Environment Variables Classification 
-Environment variables are grouped into two main categories:
-1. Common Variables
-2. Service-Specific Variables
+## 3. Environment Variables Classification
+
+Environment variables are grouped into common variables and service-specific
+variables. For the `paytrace-file-ingest-csv` project, the service-specific
+variables fall into four functional groups:
+
+1. Logging and shared runtime variables
+2. Service metadata variables
+3. PostgreSQL connection variables
+4. CSV file watcher variables
+5. RabbitMQ integration variables
+
+### 3.1 Logging And Shared Runtime Variables
+
+| Variable | Description | Required | Default / Example |
+| ---------------------------- | ------------------------------ | -------- | ------------------------ |
+| `OFTL_LOG_LEVEL` | Application logging level | No | `INFO` |
+| `OFTL_LOG_FORMAT` | Log message format string | No | `[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s` |
+
+### 3.2 Service Metadata Variables
+
+| Variable | Description | Required | Default / Example |
+| ---------------------------- | ------------------------------ | -------- | ------------------------ |
+| `OFTL_SCA_CONTEXT_ROOT` | Service context root used by SCA-aligned deployments | No | `/sca` |
+| `OFTL_SCA_VERSION` | Service/application version identifier | No | `1` |
+| `OFTL_SCA_HOST` | Host binding for the service runtime | No | `0.0.0.0` |
+| `OFTL_SCA_PORT` | Port binding for the service runtime | No | `8081` |
+
+### 3.3 PostgreSQL Connection Variables
+
+| Variable | Description | Required | Default / Example |
+| ---------------------------- | ------------------------------ | -------- | ------------------------ |
+| `OFTL_POSTGRESDB_USERNAME` | PostgreSQL username | Yes | `admin` |
+| `OFTL_POSTGRESDB_PASSWORD` | PostgreSQL password | Yes | `[CHANGE ME]` |
+| `OFTL_POSTGRESDB_HOST` | PostgreSQL host name or IP address | Yes | `localhost` |
+| `OFTL_POSTGRESDB_PORT` | PostgreSQL port | Yes | `5432` |
+| `OFTL_POSTGRESDB_NAME` | Database name | No | `public` |
+| `OFTL_POSTGRESDB_SCHEMA` | Schema/search path used by the worker | No | `public` |
+| `OFTL_POSTGRESDB_POOLSIZE` | Connection pool size | No | `10` |
+
+### 3.4 CSV File Watcher Variables
+
+| Variable | Description | Required | Default / Example |
+| ---------------------------- | ------------------------------ | -------- | ------------------------ |
+| `OFTL_FWCSV_ROOTDIR` | Root directory containing `inbox`, `processing`, `archive`, and `error` folders | No | `./fwcsv` |
+| `OFTL_FWCSV_SCAN_INTERVAL_SECONDS` | Polling interval for periodic filesystem scans | No | `10` |
+| `OFTL_FWCSV_STABILITY_WINDOW_SECONDS` | Time a file must remain unchanged before claiming | No | `5` |
+| `OFTL_FWCSV_STABILITY_PROBE_SECONDS` | Probe interval while checking whether a file is stable | No | `1` |
+| `OFTL_FWCSV_CLAIM_RETRY_SECONDS` | Delay between claim attempts for candidate files | No | `2` |
+| `OFTL_FWCSV_CLAIM_MAX_WAIT_SECONDS` | Maximum wait time before abandoning a claim attempt | No | `60` |
+| `OFTL_FWCSV_WORKER_COUNT` | Number of concurrent file-processing workers | No | `2` |
+| `OFTL_FWCSV_QUEUE_MAXSIZE` | Maximum in-memory queue size for discovered files | No | `1000` |
+| `OFTL_FWCSV_CHECKPOINT_EVERY_ROWS` | Checkpoint frequency while processing CSV rows | No | `1000` |
+| `OFTL_FWCSV_FILE_ENCODING` | Character encoding used when reading CSV files | No | `utf-8` |
+
+### 3.5 RabbitMQ Integration Variables
+
+| Variable | Description | Required | Default / Example |
+| ---------------------------- | ------------------------------ | -------- | ------------------------ |
+| `OFTL_RABITMQ_HOST` | RabbitMQ host name or IP address | No | `localhost` |
+| `OFTL_RABITMQ_PORT` | RabbitMQ port | No | `5672` |
+| `OFTL_RABITMQ_USERNAME` | RabbitMQ username | No | `guest` |
+| `OFTL_RABITMQ_PASSWORD_SECRET` | RabbitMQ password or secret reference | No | `[CHANGE ME]` |
+| `OFTL_RABITMQ_VHOST` | RabbitMQ virtual host | No | `/` |
+| `OFTL_RABITMQ_HEARTBEAT` | AMQP heartbeat interval in seconds | No | `60` |
+| `OFTL_RABITMQ_BLOCKED_CONNECTION_TIMEOUT` | Timeout for blocked connections | No | `30` |
+| `OFTL_RABITMQ_CONNECTION_ATTEMPTS` | Number of connection retry attempts | No | `3` |
+| `OFTL_RABITMQ_RETRY_DELAY` | Delay between reconnection attempts in seconds | No | `2` |
+| `OFTL_RABITMQ_SOCKET_TIMEOUT` | Socket timeout in seconds | No | `5` |
+| `OFTL_RABITMQ_QUEUE_DURABLE` | Whether declared queues should be durable | No | `true` |
+| `OFTL_RABITMQ_EXCHANGE_DURABLE` | Whether declared exchanges should be durable | No | `true` |
+| `OFTL_RABITMQ_EXCHANGE_TYPE` | Exchange type used for publishing | No | `direct` |
+| `OFTL_RABITMQ_MESSAGE_PERSISTENT` | Whether published messages should be persistent | No | `true` |
+| `OFTL_RABITMQ_PUBLISH_MANDATORY` | Whether publishing should use the AMQP mandatory flag | No | `false` |
+| `OFTL_RABITMQ_REQUEST_QUEUE` | Target request queue for CSV payment messages | No | `ISO.PAYMENTS.CSV.REQ` |
+
 
 ---
 ## 4. Commmon Environment Variables
@@ -118,5 +190,4 @@ OFTL_POSTGRESDB_PORT    = 5432
 OFTL_POSTGRESDB_NAME    = "paytrace"
 
 ```
-
 
