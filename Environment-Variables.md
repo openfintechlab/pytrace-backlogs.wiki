@@ -79,8 +79,18 @@ OFTL_COMMON_SECRET_KEY         # should end with _SECRET
 ## 3. Environment Variables Classification
 
 Environment variables are grouped into common variables and service-specific
-variables. For the `paytrace-file-ingest-csv` project, the service-specific
-variables fall into four functional groups:
+variables. This wiki is intentionally generic, so section 3 records the known
+configuration families used across PayTrace projects and can be referenced when
+adding or reviewing service configuration.
+
+Different projects use different subsets of these variables. For example:
+
+- `paytrace-payment-processor` currently uses logging, selected service
+  metadata, PostgreSQL, and RabbitMQ variables.
+- `paytrace-file-ingest-csv` uses logging, service metadata, PostgreSQL, CSV
+  file watcher, and RabbitMQ variables.
+
+The service-specific variables fall into these functional groups:
 
 1. Logging and shared runtime variables
 2. Service metadata variables
@@ -99,10 +109,18 @@ variables fall into four functional groups:
 
 | Variable | Description | Required | Default / Example |
 | ---------------------------- | ------------------------------ | -------- | ------------------------ |
-| `OFTL_SCA_CONTEXT_ROOT` | Service context root used by SCA-aligned deployments | No | `/sca` |
+| `OFTL_SCA_CONTEXT_ROOT` | Service context root used by SCA-aligned HTTP services | No | `/sca` |
 | `OFTL_SCA_VERSION` | Service/application version identifier | No | `1` |
-| `OFTL_SCA_HOST` | Host binding for the service runtime | No | `0.0.0.0` |
-| `OFTL_SCA_PORT` | Port binding for the service runtime | No | `8081` |
+| `OFTL_SCA_HOST` | Host binding for HTTP service runtime where applicable | No | `0.0.0.0` |
+| `OFTL_SCA_PORT` | Port binding for HTTP service runtime where applicable | No | `8081` |
+
+Notes:
+
+- In `paytrace-payment-processor`, `OFTL_SCA_VERSION` is currently read for
+  startup banner logging.
+- `OFTL_SCA_CONTEXT_ROOT`, `OFTL_SCA_HOST`, and `OFTL_SCA_PORT` are documented
+  in the processor README but are not currently read by the processor source
+  code.
 
 ### 3.3 PostgreSQL Connection Variables
 
@@ -112,9 +130,18 @@ variables fall into four functional groups:
 | `OFTL_POSTGRESDB_PASSWORD` | PostgreSQL password | Yes | `[CHANGE ME]` |
 | `OFTL_POSTGRESDB_HOST` | PostgreSQL host name or IP address | Yes | `localhost` |
 | `OFTL_POSTGRESDB_PORT` | PostgreSQL port | Yes | `5432` |
-| `OFTL_POSTGRESDB_NAME` | Database name | No | `public` |
-| `OFTL_POSTGRESDB_SCHEMA` | Schema/search path used by the worker | No | `public` |
+| `OFTL_POSTGRESDB_NAME` | Database name | Yes for services that initialize DB connectivity at startup | `paytrace` |
+| `OFTL_POSTGRESDB_SCHEMA` | Schema/search path used by the service or worker | No | `default` |
 | `OFTL_POSTGRESDB_POOLSIZE` | Connection pool size | No | `10` |
+
+Notes:
+
+- In `paytrace-payment-processor`, `OFTL_POSTGRESDB_USERNAME`,
+  `OFTL_POSTGRESDB_PASSWORD`, `OFTL_POSTGRESDB_HOST`,
+  `OFTL_POSTGRESDB_PORT`, and `OFTL_POSTGRESDB_NAME` are required for startup.
+- In `paytrace-payment-processor`, `OFTL_POSTGRESDB_PORT` must be numeric.
+- In `paytrace-payment-processor`, `OFTL_POSTGRESDB_SCHEMA` falls back to
+  `default` when unset or blank.
 
 ### 3.4 CSV File Watcher Variables
 
@@ -138,19 +165,40 @@ variables fall into four functional groups:
 | `OFTL_RABITMQ_HOST` | RabbitMQ host name or IP address | No | `localhost` |
 | `OFTL_RABITMQ_PORT` | RabbitMQ port | No | `5672` |
 | `OFTL_RABITMQ_USERNAME` | RabbitMQ username | No | `guest` |
-| `OFTL_RABITMQ_PASSWORD_SECRET` | RabbitMQ password or secret reference | No | `[CHANGE ME]` |
+| `OFTL_RABITMQ_PASSWORD_SECRET` | RabbitMQ password or secret reference | No | `guest` |
 | `OFTL_RABITMQ_VHOST` | RabbitMQ virtual host | No | `/` |
 | `OFTL_RABITMQ_HEARTBEAT` | AMQP heartbeat interval in seconds | No | `60` |
 | `OFTL_RABITMQ_BLOCKED_CONNECTION_TIMEOUT` | Timeout for blocked connections | No | `30` |
-| `OFTL_RABITMQ_CONNECTION_ATTEMPTS` | Number of connection retry attempts | No | `3` |
+| `OFTL_RABITMQ_CONNECTION_ATTEMPTS` | Library-level connection attempts per connect cycle | No | `3` |
+| `OFTL_RABITMQ_CONN_RETRYCOUNT` | Application-level retry cycles before the service gives up | No | `3` |
 | `OFTL_RABITMQ_RETRY_DELAY` | Delay between reconnection attempts in seconds | No | `2` |
 | `OFTL_RABITMQ_SOCKET_TIMEOUT` | Socket timeout in seconds | No | `5` |
 | `OFTL_RABITMQ_QUEUE_DURABLE` | Whether declared queues should be durable | No | `true` |
+| `OFTL_RABITMQ_PREFETCH_COUNT` | Consumer prefetch count / QoS setting | No | `1` |
+| `OFTL_RABITMQ_AUTOACK` | Whether consumed messages are automatically acknowledged | No | `true` |
+| `OFTL_RABITMQ_DOEMSTIC_REQUEST_QUEUE` | Domestic payment request queue consumed by `paytrace-payment-processor` | No | `CSV.PAYMENTS.DOMESTIC.REQ` |
+| `OFTL_RABITMQ_CROSS_BORDER_REQUEST_QUEUE` | Cross-border payment request queue consumed by `paytrace-payment-processor` | No | `CSV.PAYMENTS.CROSS_BORDER.REQ` |
 | `OFTL_RABITMQ_EXCHANGE_DURABLE` | Whether declared exchanges should be durable | No | `true` |
 | `OFTL_RABITMQ_EXCHANGE_TYPE` | Exchange type used for publishing | No | `direct` |
 | `OFTL_RABITMQ_MESSAGE_PERSISTENT` | Whether published messages should be persistent | No | `true` |
 | `OFTL_RABITMQ_PUBLISH_MANDATORY` | Whether publishing should use the AMQP mandatory flag | No | `false` |
 | `OFTL_RABITMQ_REQUEST_QUEUE` | Target request queue for CSV payment messages | No | `ISO.PAYMENTS.CSV.REQ` |
+
+Notes:
+
+- `paytrace-payment-processor` currently uses the `OFTL_RABITMQ_*` variables
+  listed above for consumer connectivity.
+- The current processor code expects the RabbitMQ scope to be spelled
+  `RABITMQ`, not `RABBITMQ`.
+- The current processor code also expects
+  `OFTL_RABITMQ_DOEMSTIC_REQUEST_QUEUE` with the existing `DOEMSTIC`
+  spelling.
+- `paytrace-payment-processor` consumes from domestic and cross-border queues
+  and uses `OFTL_RABITMQ_CONN_RETRYCOUNT` to decide when to exit after repeated
+  connection failures.
+- Exchange-related settings and `OFTL_RABITMQ_REQUEST_QUEUE` are generic
+  RabbitMQ variables that may apply to other services, but they are not
+  currently read by `paytrace-payment-processor`.
 
 
 ---
@@ -190,4 +238,3 @@ OFTL_POSTGRESDB_PORT    = 5432
 OFTL_POSTGRESDB_NAME    = "paytrace"
 
 ```
-
