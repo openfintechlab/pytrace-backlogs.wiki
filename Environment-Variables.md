@@ -27,23 +27,15 @@ All environment variables **must** follow the regex pattern:
 
 ### 2.1 Regex Breakdown
 
-<div style="background-color:#f5f5f5; padding:15px; border-radius:8px;">
-
-
-<!--StartFragment--><html><head></head><body>
-Regex Part | Meaning
--- | --
-^ | Start of string
-OFTL_ | Mandatory prefix for OpenFintechLab variables
-[A-Z0-9]+ | Service or domain identifier (uppercase, no spaces)
-_ | Separator
-[A-Z0-9_]+ | Configuration key (uppercase, may include underscores)
-(?:_SECRET)? | Optional _SECRET suffix for sensitive values
-$ | End of string
-
-</body></html><!--EndFragment-->
-
-</div>
+| Regex Part | Meaning |
+| --- | --- |
+| `^` | Start of string |
+| `OFTL_` | Mandatory prefix for OpenFintechLab variables |
+| `[A-Z0-9]+` | Service or domain identifier (uppercase, no spaces) |
+| `_` | Separator |
+| `[A-Z0-9_]+` | Configuration key (uppercase, may include underscores) |
+| `(?:_SECRET)?` | Optional _SECRET suffix for sensitive values |
+| `$` | End of string |
 
 ### 2.2 Naming Structure
 ```
@@ -143,20 +135,7 @@ Notes:
 - In `paytrace-payment-processor`, `OFTL_POSTGRESDB_SCHEMA` falls back to
   `default` when unset or blank.
 
-### 3.4 CSV File Watcher Variables
 
-| Variable | Description | Required | Default / Example |
-| ---------------------------- | ------------------------------ | -------- | ------------------------ |
-| `OFTL_FWCSV_ROOTDIR` | Root directory containing `inbox`, `processing`, `archive`, and `error` folders | No | `./fwcsv` |
-| `OFTL_FWCSV_SCAN_INTERVAL_SECONDS` | Polling interval for periodic filesystem scans | No | `10` |
-| `OFTL_FWCSV_STABILITY_WINDOW_SECONDS` | Time a file must remain unchanged before claiming | No | `5` |
-| `OFTL_FWCSV_STABILITY_PROBE_SECONDS` | Probe interval while checking whether a file is stable | No | `1` |
-| `OFTL_FWCSV_CLAIM_RETRY_SECONDS` | Delay between claim attempts for candidate files | No | `2` |
-| `OFTL_FWCSV_CLAIM_MAX_WAIT_SECONDS` | Maximum wait time before abandoning a claim attempt | No | `60` |
-| `OFTL_FWCSV_WORKER_COUNT` | Number of concurrent file-processing workers | No | `2` |
-| `OFTL_FWCSV_QUEUE_MAXSIZE` | Maximum in-memory queue size for discovered files | No | `1000` |
-| `OFTL_FWCSV_CHECKPOINT_EVERY_ROWS` | Checkpoint frequency while processing CSV rows | No | `1000` |
-| `OFTL_FWCSV_FILE_ENCODING` | Character encoding used when reading CSV files | No | `utf-8` |
 
 ### 3.5 RabbitMQ Integration Variables
 
@@ -213,13 +192,26 @@ Notes:
 ---
 ## 5. Service Component Specific Environment Variable
 
-### CSV File Watcher Specific Environment variables
+### 5.1 CSV File Watcher Variables (paytrace-file-ingest-csv)
 
-| Variable                     | Description                    | Required | Example                  |
+| Variable | Description | Required | Default / Example |
 | ---------------------------- | ------------------------------ | -------- | ------------------------ |
-| `OFTL_FWCSV_ROOTDIR`      | CSV File watcher root folder      | Yes      | \paytrace |
+| `OFTL_FWCSV_ROOTDIR` | Root directory containing `inbox`, `processing`, `archive`, and `error` folders | No | `./fwcsv` |
+| `OFTL_FWCSV_SCAN_INTERVAL_SECONDS` | Polling interval for periodic filesystem scans | No | `10` |
+| `OFTL_FWCSV_STABILITY_WINDOW_SECONDS` | Time a file must remain unchanged before claiming | No | `5` |
+| `OFTL_FWCSV_STABILITY_PROBE_SECONDS` | Probe interval while checking whether a file is stable | No | `1` |
+| `OFTL_FWCSV_CLAIM_RETRY_SECONDS` | Delay between claim attempts for candidate files | No | `2` |
+| `OFTL_FWCSV_CLAIM_MAX_WAIT_SECONDS` | Maximum wait time before abandoning a claim attempt | No | `60` |
+| `OFTL_FWCSV_WORKER_COUNT` | Number of concurrent file-processing workers | No | `2` |
+| `OFTL_FWCSV_QUEUE_MAXSIZE` | Maximum in-memory queue size for discovered files | No | `1000` |
+| `OFTL_FWCSV_CHECKPOINT_EVERY_ROWS` | Checkpoint frequency while processing CSV rows | No | `1000` |
+| `OFTL_FWCSV_FILE_ENCODING` | Character encoding used when reading CSV files | No | `utf-8` |
 
----
+### 5.2 Payment Processor Variables (paytrace-payment-processor)
+| Variable | Description | Required | Default / Example |
+| ---------------------------- | ------------------------------ | -------- | ------------------------ |
+| `OFTL_HTTPURL_ISO20022ADAP` | Base URL for ISO 2022 adapter service | No | `http://localhost:8082/iso2022` |
+| `OFTL_HTTPURL_ISO20022TIMEOUT` | HTTP timeout in seconds for ISO 20022 adapter calls | No | `5` |
 
 # 6. Example Full `.env` Template
 ```bash
