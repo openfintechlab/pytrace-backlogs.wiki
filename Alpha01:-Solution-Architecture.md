@@ -63,57 +63,66 @@ core[Core Banking System]
 %% =========================
 subgraph paytrace[PayTrace Platform]
 
-  ingest[paytrace-file-ingest
+  ingest[PAYTRC-CORE-001
+  paytrace-file-ingest
   File Watcher / Ingestion Service]
 
-  orch[paytrace-orchestrator
+  orch[PAYTRC-CORE-002
+  paytrace-orchestrator
   Saga Coordinator]
 
-  proc[paytrace-payment-processor
+  proc[PAYTRC-CORE-003
+  paytrace-payment-processor
   Payment Processor]
 
-  iso[paytrace-adapter-iso20022
+  iso[PAYTRC-CORE-006
+  paytrace-adapter-iso20022
   ISO 20022 XML Adapter]
 
-  track[paytrace-tracker
+  track[PAYTRC-CORE-004
+  paytrace-tracker
   Status & Audit API]
 
-  writer[paytrace-response-writer
+  writer[PAYTRC-CORE-005
+  paytrace-response-writer
   Response File Generator]
 
-  mq[(RabbitMQ)]
-  db[(PostgreSQL)]
+  mq[(PAYTRC-EVENTHUB-001
+  RabbitMQ)]
+
+  db[(PAYTRC-DB-001
+  PostgreSQL)]
 
 end
 
 %% =========================
-%% CSV / File driven ingestion
+%% CSV ingestion flow
 %% =========================
 fs -->|Drop CSV Payment File| ingest
 ingest -->|Archive input file| fs
-ingest -->|Publish Transaction Events| mq
+ingest -->|Publish transaction events| mq
 
 %% =========================
-%% ISO20022 direct ingestion (optional)
+%% ISO20022 ingestion (optional)
 %% =========================
 client -->|Submit pain.001 XML| iso
-iso -->|Validate schema & persist original XML| db
+iso -->|Validate XML & persist request| db
 iso -->|Publish normalized payment event| mq
 
 %% =========================
 %% Saga orchestration
 %% =========================
-mq -->|Consume Events| orch
+mq -->|Consume events| orch
 orch -->|Publish processing commands| mq
 
 %% =========================
 %% Business processing
 %% =========================
-mq -->|Consume Commands| proc
+mq -->|Consume commands| proc
 proc -->|Persist transaction data| db
 
 %% =========================
-%% Processor -> ISO20022 adapter
+%% Processor -> ISO adapter
 %% =========================
 proc -->|Send canonical payment instruction| iso
 
@@ -122,12 +131,12 @@ proc -->|Send canonical payment instruction| iso
 %% =========================
 iso -->|Transform to pain.001| iso
 iso -->|Persist XML message| db
-iso -->|Send payment instruction| core
-core -->|Return processing status| iso
-iso -->|Generate pain.002 response| iso
+iso -->|Send instruction| core
+core -->|Return status| iso
+iso -->|Generate pain.002| iso
 
 %% =========================
-%% Messaging for response writer
+%% Response messaging
 %% =========================
 iso -->|Publish final status event| mq
 mq -->|Consume final results| writer
@@ -140,8 +149,8 @@ writer -->|Write response file| fs
 %% =========================
 %% Tracking
 %% =========================
-track -->|Read/write audit & status| db
-client -->|Query status / audit| track
+track -->|Read/write audit data| db
+client -->|Query status| track
 ```
 
 ## List of Containers
