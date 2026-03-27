@@ -56,54 +56,92 @@ flowchart LR
 %% =========================
 client[Corporate Client / Ops User]
 fs[(Bank File System\nInput/Output Folders)]
+core[Core Banking System]
 
 %% =========================
 %% PayTrace Boundary
 %% =========================
 subgraph paytrace[PayTrace Platform]
+
   ingest[paytrace-file-ingest
   File Watcher / Ingestion Service]
+
   orch[paytrace-orchestrator
   Saga Coordinator]
+
   proc[paytrace-payment-processor
-  Within-bank Transfer Processor]
+  Payment Processor]
+
+  iso[paytrace-adapter-iso20022
+  ISO 20022 XML Adapter]
+
   track[paytrace-tracker
   Status & Audit API]
+
   writer[paytrace-response-writer
   Response File Generator]
 
   mq[(RabbitMQ)]
   db[(PostgreSQL)]
+
 end
 
 %% =========================
-%% File-driven flow
+%% CSV / File driven ingestion
 %% =========================
 fs -->|Drop CSV Payment File| ingest
 ingest -->|Archive input file| fs
-
-%% =========================
-%% Messaging / Saga flow
-%% =========================
 ingest -->|Publish Transaction Events| mq
+
+%% =========================
+%% ISO20022 direct ingestion (optional)
+%% =========================
+client -->|Submit pain.001 XML| iso
+iso -->|Validate schema & persist original XML| db
+iso -->|Publish normalized payment event| mq
+
+%% =========================
+%% Saga orchestration
+%% =========================
 mq -->|Consume Events| orch
-orch -->|Publish Processing Commands| mq
+orch -->|Publish processing commands| mq
+
+%% =========================
+%% Business processing
+%% =========================
 mq -->|Consume Commands| proc
-proc -->|Publish Processing Results| mq
-mq -->|Consume Final Results| writer
+proc -->|Persist transaction data| db
 
 %% =========================
-%% Persistence
+%% Processor -> ISO20022 adapter
 %% =========================
-orch -->|Persist Saga State| db
-proc -->|Persist Transaction Records| db
-track -->|Read/Write Status & Audit| db
+proc -->|Send canonical payment instruction| iso
 
 %% =========================
-%% Response + Tracking
+%% ISO20022 processing
 %% =========================
-writer -->|Write Response File| fs
-client -->|Query Status / Audit| track
+iso -->|Transform to pain.001| iso
+iso -->|Persist XML message| db
+iso -->|Send payment instruction| core
+core -->|Return processing status| iso
+iso -->|Generate pain.002 response| iso
+
+%% =========================
+%% Messaging for response writer
+%% =========================
+iso -->|Publish final status event| mq
+mq -->|Consume final results| writer
+
+%% =========================
+%% File response
+%% =========================
+writer -->|Write response file| fs
+
+%% =========================
+%% Tracking
+%% =========================
+track -->|Read/write audit & status| db
+client -->|Query status / audit| track
 ```
 
 ## List of Containers
