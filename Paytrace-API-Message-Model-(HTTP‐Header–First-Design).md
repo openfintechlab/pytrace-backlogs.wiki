@@ -1,8 +1,11 @@
 # Introduction
 
-This document defines the **PayTrace API message model** using an **HTTP-header–first approach**.
+This document defines the **PayTrace API message model** using an
+**HTTP-header–first approach**.
 
-All fields that are transport-related (traceability, correlation, localization, idempotency, session, authentication) are implemented **only in HTTP headers**.
+All fields that are transport-related
+(traceability, correlation, localization, idempotency, session,
+authentication) are implemented **only in HTTP headers**.
 
 The JSON body is reserved strictly for:
 - Business payload

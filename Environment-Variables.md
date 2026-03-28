@@ -1,5 +1,7 @@
 # Environment Variables Documentation
 
+<!-- markdownlint-disable MD013 -->
+
 ## 1. Overview
 
 This document defines the naming conventions, structure, and classification of
@@ -16,7 +18,6 @@ ensure:
 
 ---
 
-
 ## 2. Naming Convention
 
 All environment variables **must** follow the regex pattern:
@@ -27,47 +28,51 @@ All environment variables **must** follow the regex pattern:
 
 ### 2.1 Regex Breakdown
 
-| Regex Part | Meaning |
-| --- | --- |
-| `^` | Start of string |
-| `OFTL_` | Mandatory prefix for OpenFintechLab variables |
-| `[A-Z0-9]+` | Service or domain identifier (uppercase, no spaces) |
-| `_` | Separator |
-| `[A-Z0-9_]+` | Configuration key (uppercase, may include underscores) |
-| `(?:_SECRET)?` | Optional _SECRET suffix for sensitive values |
-| `$` | End of string |
+|Regex Part|Meaning|
+|---|---|
+|`^`|Start of string|
+|`OFTL_`|Mandatory prefix for OpenFintechLab variables|
+|`[A-Z0-9]+`|Service or domain identifier (uppercase, no spaces)|
+|`_`|Separator|
+|`[A-Z0-9_]+`|Configuration key (uppercase, may include underscores)|
+|`(?:_SECRET)?`|Optional _SECRET suffix for sensitive values|
+|`$`|End of string|
 
 ### 2.2 Naming Structure
-```
-OFTL_<SCOPE>_<CONFIG_KEY>[_SECRET]
 
+```text
+OFTL_<SCOPE>_<CONFIG_KEY>[_SECRET]
 ```
 
 Components:
+
 - OFTL → OpenFintechLab global prefix
 - SCOPE → Either COMMON or specific service name
 - CONFIG_KEY → Functional configuration identifier
 - _SECRET → Optional suffix for sensitive values
 
 ### 2.3 Valid Examples
-```
+
+```text
 OFTL_COMMON_LOG_LEVEL
 OFTL_COMMON_ENVIRONMENT
 OFTL_SCA_DATABASE_URL
 OFTL_SCA_DATABASE_PASSWORD_SECRET
 OFTL_GATEWAY_JWT_PRIVATE_KEY_SECRET
 OFTL_RABBITMQ_HOST
+```
 
-```
 ### 2.4 Invalid Examples
-```
+
+```text
 oftl_common_log_level          # lowercase not allowed
 OFTL-DB-URL                    # hyphen not allowed
 OPENFINTECH_DB_URL             # incorrect prefix
 OFTL_COMMON_SECRET_KEY         # should end with _SECRET
-
 ```
+
 ---
+
 ## 3. Environment Variables Classification
 
 Environment variables are grouped into common variables and service-specific
@@ -81,8 +86,8 @@ Different projects use different subsets of these variables. For example:
   metadata, PostgreSQL, and RabbitMQ variables.
 - `paytrace-file-ingest-csv` uses logging, service metadata, PostgreSQL, CSV
   file watcher, and RabbitMQ variables.
-- `paytrace-adapter-iso2022` uses logging, service metadata (including request timeout),
-  and PostgreSQL variables.
+- `paytrace-adapter-iso2022` uses logging, service metadata (including request
+  timeout), and PostgreSQL variables.
 
 The service-specific variables fall into these functional groups:
 
@@ -94,20 +99,20 @@ The service-specific variables fall into these functional groups:
 
 ### 3.1 Logging And Shared Runtime Variables
 
-| Variable | Description | Required | Default / Example |
-| ---------------------------- | ------------------------------ | -------- | ------------------------ |
-| `OFTL_LOG_LEVEL` | Application logging level | No | `INFO` |
-| `OFTL_LOG_FORMAT` | Log message format string | No | `[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s` |
+|Variable|Description|Required|Default / Example|
+|---|---|---|---|
+|`OFTL_LOG_LEVEL`|Application logging level|No|`INFO`|
+|`OFTL_LOG_FORMAT`|Log message format string|No|`[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s`|
 
 ### 3.2 Service Metadata Variables
 
-| Variable | Description | Required | Default / Example |
-| ---------------------------- | ------------------------------ | -------- | ------------------------ |
-| `OFTL_SCA_CONTEXT_ROOT` | Service context root used by SCA-aligned HTTP services | No | `/sca` |
-| `OFTL_SCA_VERSION` | Service/application version identifier | No | `1` |
-| `OFTL_SCA_HOST` | Host binding for HTTP service runtime where applicable | No | `0.0.0.0` |
-| `OFTL_SCA_PORT` | Port binding for HTTP service runtime where applicable | No | `8081` |
-| `OFTL_SCA_SERVER_TIMEOUT` | Request timeout in seconds; exceeding it returns HTTP 500 | No | `disabled` (no timeout) |
+|Variable|Description|Required|Default / Example|
+|---|---|---|---|
+|`OFTL_SCA_CONTEXT_ROOT`|Service context root used by SCA-aligned HTTP services|No|`/sca`|
+|`OFTL_SCA_VERSION`|Service/application version identifier|No|`1`|
+|`OFTL_SCA_HOST`|Host binding for HTTP service runtime where applicable|No|`0.0.0.0`|
+|`OFTL_SCA_PORT`|Port binding for HTTP service runtime where applicable|No|`8081`|
+|`OFTL_SCA_SERVER_TIMEOUT`|Request timeout in seconds; exceeding it returns HTTP 500|No|`disabled` (no timeout)|
 
 Notes:
 
@@ -121,15 +126,15 @@ Notes:
 
 ### 3.3 PostgreSQL Connection Variables
 
-| Variable | Description | Required | Default / Example |
-| ---------------------------- | ------------------------------ | -------- | ------------------------ |
-| `OFTL_POSTGRESDB_USERNAME` | PostgreSQL username | Yes | `admin` |
-| `OFTL_POSTGRESDB_PASSWORD` | PostgreSQL password | Yes | `[CHANGE ME]` |
-| `OFTL_POSTGRESDB_HOST` | PostgreSQL host name or IP address | Yes | `localhost` |
-| `OFTL_POSTGRESDB_PORT` | PostgreSQL port | Yes | `5432` |
-| `OFTL_POSTGRESDB_NAME` | Database name | Yes for services that initialize DB connectivity at startup | `paytrace` |
-| `OFTL_POSTGRESDB_SCHEMA` | Schema/search path used by the service or worker | No | `default` |
-| `OFTL_POSTGRESDB_POOLSIZE` | Connection pool size | No | `10` |
+|Variable|Description|Required|Default / Example|
+|---|---|---|---|
+|`OFTL_POSTGRESDB_USERNAME`|PostgreSQL username|Yes|`admin`|
+|`OFTL_POSTGRESDB_PASSWORD`|PostgreSQL password|Yes|`[CHANGE ME]`|
+|`OFTL_POSTGRESDB_HOST`|PostgreSQL host name or IP address|Yes|`localhost`|
+|`OFTL_POSTGRESDB_PORT`|PostgreSQL port|Yes|`5432`|
+|`OFTL_POSTGRESDB_NAME`|Database name|Yes for services that initialize DB connectivity at startup|`paytrace`|
+|`OFTL_POSTGRESDB_SCHEMA`|Schema/search path used by the service or worker|No|`default`|
+|`OFTL_POSTGRESDB_POOLSIZE`|Connection pool size|No|`10`|
 
 Notes:
 
@@ -140,33 +145,37 @@ Notes:
 - In `paytrace-payment-processor`, `OFTL_POSTGRESDB_SCHEMA` falls back to
   `default` when unset or blank.
 
+### 3.4 CSV File Watcher Variables
 
+These variables are used by `paytrace-file-ingest-csv` to control directory
+watching, file stability checks, worker concurrency, queue sizing, and CSV
+read behavior.
 
 ### 3.5 RabbitMQ Integration Variables
 
-| Variable | Description | Required | Default / Example |
-| ---------------------------- | ------------------------------ | -------- | ------------------------ |
-| `OFTL_RABITMQ_HOST` | RabbitMQ host name or IP address | No | `localhost` |
-| `OFTL_RABITMQ_PORT` | RabbitMQ port | No | `5672` |
-| `OFTL_RABITMQ_USERNAME` | RabbitMQ username | No | `guest` |
-| `OFTL_RABITMQ_PASSWORD_SECRET` | RabbitMQ password or secret reference | No | `guest` |
-| `OFTL_RABITMQ_VHOST` | RabbitMQ virtual host | No | `/` |
-| `OFTL_RABITMQ_HEARTBEAT` | AMQP heartbeat interval in seconds | No | `60` |
-| `OFTL_RABITMQ_BLOCKED_CONNECTION_TIMEOUT` | Timeout for blocked connections | No | `30` |
-| `OFTL_RABITMQ_CONNECTION_ATTEMPTS` | Library-level connection attempts per connect cycle | No | `3` |
-| `OFTL_RABITMQ_CONN_RETRYCOUNT` | Application-level retry cycles before the service gives up | No | `3` |
-| `OFTL_RABITMQ_RETRY_DELAY` | Delay between reconnection attempts in seconds | No | `2` |
-| `OFTL_RABITMQ_SOCKET_TIMEOUT` | Socket timeout in seconds | No | `5` |
-| `OFTL_RABITMQ_QUEUE_DURABLE` | Whether declared queues should be durable | No | `true` |
-| `OFTL_RABITMQ_PREFETCH_COUNT` | Consumer prefetch count / QoS setting | No | `1` |
-| `OFTL_RABITMQ_AUTOACK` | Whether consumed messages are automatically acknowledged | No | `true` |
-| `OFTL_RABITMQ_DOEMSTIC_REQUEST_QUEUE` | Domestic payment request queue consumed by `paytrace-payment-processor` | No | `CSV.PAYMENTS.DOMESTIC.REQ` |
-| `OFTL_RABITMQ_CROSS_BORDER_REQUEST_QUEUE` | Cross-border payment request queue consumed by `paytrace-payment-processor` | No | `CSV.PAYMENTS.CROSS_BORDER.REQ` |
-| `OFTL_RABITMQ_EXCHANGE_DURABLE` | Whether declared exchanges should be durable | No | `true` |
-| `OFTL_RABITMQ_EXCHANGE_TYPE` | Exchange type used for publishing | No | `direct` |
-| `OFTL_RABITMQ_MESSAGE_PERSISTENT` | Whether published messages should be persistent | No | `true` |
-| `OFTL_RABITMQ_PUBLISH_MANDATORY` | Whether publishing should use the AMQP mandatory flag | No | `false` |
-| `OFTL_RABITMQ_REQUEST_QUEUE` | Target request queue for CSV payment messages | No | `ISO.PAYMENTS.CSV.REQ` |
+|Variable|Description|Required|Default / Example|
+|---|---|---|---|
+|`OFTL_RABITMQ_HOST`|RabbitMQ host name or IP address|No|`localhost`|
+|`OFTL_RABITMQ_PORT`|RabbitMQ port|No|`5672`|
+|`OFTL_RABITMQ_USERNAME`|RabbitMQ username|No|`guest`|
+|`OFTL_RABITMQ_PASSWORD_SECRET`|RabbitMQ password or secret reference|No|`guest`|
+|`OFTL_RABITMQ_VHOST`|RabbitMQ virtual host|No|`/`|
+|`OFTL_RABITMQ_HEARTBEAT`|AMQP heartbeat interval in seconds|No|`60`|
+|`OFTL_RABITMQ_BLOCKED_CONNECTION_TIMEOUT`|Timeout for blocked connections|No|`30`|
+|`OFTL_RABITMQ_CONNECTION_ATTEMPTS`|Library-level connection attempts per connect cycle|No|`3`|
+|`OFTL_RABITMQ_CONN_RETRYCOUNT`|Application-level retry cycles before the service gives up|No|`3`|
+|`OFTL_RABITMQ_RETRY_DELAY`|Delay between reconnection attempts in seconds|No|`2`|
+|`OFTL_RABITMQ_SOCKET_TIMEOUT`|Socket timeout in seconds|No|`5`|
+|`OFTL_RABITMQ_QUEUE_DURABLE`|Whether declared queues should be durable|No|`true`|
+|`OFTL_RABITMQ_PREFETCH_COUNT`|Consumer prefetch count / QoS setting|No|`1`|
+|`OFTL_RABITMQ_AUTOACK`|Whether consumed messages are automatically acknowledged|No|`true`|
+|`OFTL_RABITMQ_DOEMSTIC_REQUEST_QUEUE`|Domestic payment request queue consumed by `paytrace-payment-processor`|No|`CSV.PAYMENTS.DOMESTIC.REQ`|
+|`OFTL_RABITMQ_CROSS_BORDER_REQUEST_QUEUE`|Cross-border payment request queue consumed by `paytrace-payment-processor`|No|`CSV.PAYMENTS.CROSS_BORDER.REQ`|
+|`OFTL_RABITMQ_EXCHANGE_DURABLE`|Whether declared exchanges should be durable|No|`true`|
+|`OFTL_RABITMQ_EXCHANGE_TYPE`|Exchange type used for publishing|No|`direct`|
+|`OFTL_RABITMQ_MESSAGE_PERSISTENT`|Whether published messages should be persistent|No|`true`|
+|`OFTL_RABITMQ_PUBLISH_MANDATORY`|Whether publishing should use the AMQP mandatory flag|No|`false`|
+|`OFTL_RABITMQ_REQUEST_QUEUE`|Target request queue for CSV payment messages|No|`ISO.PAYMENTS.CSV.REQ`|
 
 Notes:
 
@@ -184,54 +193,59 @@ Notes:
   RabbitMQ variables that may apply to other services, but they are not
   currently read by `paytrace-payment-processor`.
 
+---
+
+## 4. Common Environment Variables
+
+|Variable|Description|Required|Example|
+|---|---|---|---|
+|`OFTL_LOG_LEVEL`|Application logging level|Yes|`INFO`, `DEBUG`, `ERROR`|
+|`OFTL_SERVICE_NAME`|Logical service name|No|`paytrace-sca-service`|
+|`OFTL_LOG_FORMAT`|Log format|No|Default: `[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s`|
 
 ---
-## 4. Commmon Environment Variables
 
-| Variable                     | Description                    | Required | Example                  |
-| ---------------------------- | ------------------------------ | -------- | ------------------------ |
-| `OFTL_LOG_LEVEL`      | Application logging level      | Yes      | `INFO`, `DEBUG`, `ERROR` |
-| `OFTL_SERVICE_NAME`   | Logical service name           | No      | `paytrace-sca-service`   |
-| `OFTL_LOG_FORMAT`     | Log format                     | No       | defaults to `[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s` |
-
----
-## 5. Service Component Specific Environment Variable
+## 5. Service Component Specific Environment Variables
 
 ### 5.1 CSV File Watcher Variables (paytrace-file-ingest-csv)
 
-| Variable | Description | Required | Default / Example |
-| ---------------------------- | ------------------------------ | -------- | ------------------------ |
-| `OFTL_FWCSV_ROOTDIR` | Root directory containing `inbox`, `processing`, `archive`, and `error` folders | No | `./fwcsv` |
-| `OFTL_FWCSV_SCAN_INTERVAL_SECONDS` | Polling interval for periodic filesystem scans | No | `10` |
-| `OFTL_FWCSV_STABILITY_WINDOW_SECONDS` | Time a file must remain unchanged before claiming | No | `5` |
-| `OFTL_FWCSV_STABILITY_PROBE_SECONDS` | Probe interval while checking whether a file is stable | No | `1` |
-| `OFTL_FWCSV_CLAIM_RETRY_SECONDS` | Delay between claim attempts for candidate files | No | `2` |
-| `OFTL_FWCSV_CLAIM_MAX_WAIT_SECONDS` | Maximum wait time before abandoning a claim attempt | No | `60` |
-| `OFTL_FWCSV_WORKER_COUNT` | Number of concurrent file-processing workers | No | `2` |
-| `OFTL_FWCSV_QUEUE_MAXSIZE` | Maximum in-memory queue size for discovered files | No | `1000` |
-| `OFTL_FWCSV_CHECKPOINT_EVERY_ROWS` | Checkpoint frequency while processing CSV rows | No | `1000` |
-| `OFTL_FWCSV_FILE_ENCODING` | Character encoding used when reading CSV files | No | `utf-8` |
+|Variable|Description|Required|Default / Example|
+|---|---|---|---|
+|`OFTL_FWCSV_ROOTDIR`|Root directory containing `inbox`, `processing`, `archive`, and `error` folders|No|`./fwcsv`|
+|`OFTL_FWCSV_SCAN_INTERVAL_SECONDS`|Polling interval for periodic filesystem scans|No|`10`|
+|`OFTL_FWCSV_STABILITY_WINDOW_SECONDS`|Time a file must remain unchanged before claiming|No|`5`|
+|`OFTL_FWCSV_STABILITY_PROBE_SECONDS`|Probe interval while checking whether a file is stable|No|`1`|
+|`OFTL_FWCSV_CLAIM_RETRY_SECONDS`|Delay between claim attempts for candidate files|No|`2`|
+|`OFTL_FWCSV_CLAIM_MAX_WAIT_SECONDS`|Maximum wait time before abandoning a claim attempt|No|`60`|
+|`OFTL_FWCSV_WORKER_COUNT`|Number of concurrent file-processing workers|No|`2`|
+|`OFTL_FWCSV_QUEUE_MAXSIZE`|Maximum in-memory queue size for discovered files|No|`1000`|
+|`OFTL_FWCSV_CHECKPOINT_EVERY_ROWS`|Checkpoint frequency while processing CSV rows|No|`1000`|
+|`OFTL_FWCSV_FILE_ENCODING`|Character encoding used when reading CSV files|No|`utf-8`|
 
 ### 5.2 Payment Processor Variables (paytrace-payment-processor)
-| Variable | Description | Required | Default / Example |
-| ---------------------------- | ------------------------------ | -------- | ------------------------ |
-| `OFTL_HTTPURL_ISO20022ADAP` | Base URL for ISO 2022 adapter service | No | `http://localhost:8082/iso2022` |
-| `OFTL_HTTPURL_ISO20022TIMEOUT` | HTTP timeout in seconds for ISO 20022 adapter calls | No | `5` |
 
-# 6. Example Full `.env` Template
+|Variable|Description|Required|Default / Example|
+|---|---|---|---|
+|`OFTL_HTTPURL_ISO20022ADAP`|Base URL for ISO 2022 adapter service|No|`http://localhost:8082/iso2022`|
+|`OFTL_HTTPURL_ISO20022TIMEOUT`|HTTP timeout in seconds for ISO 20022 adapter calls|No|`5`|
+
+## 6. Example Full `.env` Template
+
 ```bash
 OFTL_SCA_CONTEXT_ROOT="/sca"
 OFTL_SCA_VERSION="1"
 OFTL_SCA_HOST="0.0.0.0"
 OFTL_SCA_PORT="8081"
+OFTL_SCA_SERVER_TIMEOUT="30"
 
 OFTL_LOG_LEVEL="INFO"
 OFTL_LOG_FORMAT="[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s"
 
-OFTL_POSTGRESDB_USERNAME= "admin"
-OFTL_POSTGRESDB_PASSWORD = "[CHANGE ME]"
-OFTL_POSTGRESDB_HOST    = "localhost"
-OFTL_POSTGRESDB_PORT    = 5432
-OFTL_POSTGRESDB_NAME    = "paytrace"
-
+OFTL_POSTGRESDB_USERNAME="admin"
+OFTL_POSTGRESDB_PASSWORD="[CHANGE ME]"
+OFTL_POSTGRESDB_HOST="localhost"
+OFTL_POSTGRESDB_PORT="5432"
+OFTL_POSTGRESDB_NAME="paytrace"
 ```
+
+<!-- markdownlint-enable MD013 -->
