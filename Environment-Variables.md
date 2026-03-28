@@ -81,6 +81,8 @@ Different projects use different subsets of these variables. For example:
   metadata, PostgreSQL, and RabbitMQ variables.
 - `paytrace-file-ingest-csv` uses logging, service metadata, PostgreSQL, CSV
   file watcher, and RabbitMQ variables.
+- `paytrace-adapter-iso2022` uses logging, service metadata (including request timeout),
+  and PostgreSQL variables.
 
 The service-specific variables fall into these functional groups:
 
@@ -105,11 +107,14 @@ The service-specific variables fall into these functional groups:
 | `OFTL_SCA_VERSION` | Service/application version identifier | No | `1` |
 | `OFTL_SCA_HOST` | Host binding for HTTP service runtime where applicable | No | `0.0.0.0` |
 | `OFTL_SCA_PORT` | Port binding for HTTP service runtime where applicable | No | `8081` |
+| `OFTL_SCA_SERVER_TIMEOUT` | Request timeout in seconds; exceeding it returns HTTP 500 | No | `disabled` (no timeout) |
 
 Notes:
 
 - In `paytrace-payment-processor`, `OFTL_SCA_VERSION` is currently read for
   startup banner logging.
+- `OFTL_SCA_CONTEXT_ROOT`, `OFTL_SCA_HOST`, `OFTL_SCA_PORT`, and `OFTL_SCA_SERVER_TIMEOUT`
+  are actively used by `paytrace-adapter-iso2022` for API routing and request lifecycle management.
 - `OFTL_SCA_CONTEXT_ROOT`, `OFTL_SCA_HOST`, and `OFTL_SCA_PORT` are documented
   in the processor README but are not currently read by the processor source
   code.
