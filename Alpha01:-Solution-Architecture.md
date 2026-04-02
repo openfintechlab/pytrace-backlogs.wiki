@@ -155,6 +155,8 @@ client -->|Query status| track
 
 ## List of Containers
 
+### List of Core Application Containers
+
 <div style="font-size: 6px;">
 
 <!-- markdownlint-disable MD013 -->
@@ -171,3 +173,9 @@ client -->|Query status| track
 <!-- markdownlint-enable MD013 -->
 
 </div>
+
+### List of Utility Projects / Containers
+
+|Container ID|Container Name|Type|Core Responsibility|Key Functionalities|Persistence|Messaging Role|Context Root|Service Port|Node Port|
+|---|---|---|---|---|---|---|---|---|---|
+|**PAYTRC-UTIL-001**|**paytrace-e2e-tests**|Utility Project|Utility project for doing end to end testing|N/A|NA|NA|
