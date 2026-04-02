@@ -229,6 +229,28 @@ Notes:
 |`OFTL_HTTPURL_ISO20022ADAP`|Base URL for ISO 2022 adapter service|No|`http://localhost:8082/iso2022`|
 |`OFTL_HTTPURL_ISO20022TIMEOUT`|HTTP timeout in seconds for ISO 20022 adapter calls|No|`5`|
 
+### 5.3 HTTP Variables (paytrace-payment-processor)
+
+These variables define default outbound HTTP header values used when the payment
+processor invokes downstream services. Sensitive credentials must use the
+`_SECRET` suffix.
+
+|Variable|Maps To Header|Description|Required|Default / Example|
+|---|---|---|---|---|
+|`OFTL_HTTP_AUTHORIZATION_SECRET`|`Authorization`|Bearer token or secret reference used for downstream authorization headers|No|`Bearer 123123123`|
+|`OFTL_HTTP_X_TRANSACTION_ID`|`x-transaction-id`|Transaction identifier propagated to downstream services for business traceability|No|`123123123`|
+|`OFTL_HTTP_X_CORRELATION_ID`|`x-correlation-id`|Correlation identifier used for cross-service tracing|No|`123123`|
+|`OFTL_HTTP_IDEMPOTENCY_KEY`|`idempotency-key`|Idempotency key sent with outbound requests to prevent duplicate processing|No|`123123`|
+|`OFTL_HTTP_ACCEPT_LANGUAGE`|`Accept-Language`|Preferred language for downstream response localization|No|`en-US`|
+|`OFTL_HTTP_CONTENT_TYPE`|`Content-Type`|Payload media type sent to downstream services|No|`application/xml`|
+
+Notes:
+
+- Use these variables as defaults only when the header values are not generated
+  dynamically per request.
+- `OFTL_HTTP_AUTHORIZATION_SECRET` should be sourced from a local `.env` file
+  or managed secret store and must never be committed with real credentials.
+
 ## 6. Example Full `.env` Template
 
 ```bash
@@ -246,6 +268,12 @@ OFTL_POSTGRESDB_PASSWORD="[CHANGE ME]"
 OFTL_POSTGRESDB_HOST="localhost"
 OFTL_POSTGRESDB_PORT="5432"
 OFTL_POSTGRESDB_NAME="paytrace"
+OFTL_HTTP_AUTHORIZATION_SECRET="Bearer 123123123"
+OFTL_HTTP_X_TRANSACTION_ID="123123123"
+OFTL_HTTP_X_CORRELATION_ID="123123"
+OFTL_HTTP_IDEMPOTENCY_KEY="123123"
+OFTL_HTTP_ACCEPT_LANGUAGE="en-US"
+OFTL_HTTP_CONTENT_TYPE="application/xml"
 ```
 
 <!-- markdownlint-enable MD013 -->
