@@ -226,12 +226,12 @@ Notes:
 
 |Variable|Description|Required|Default / Example|
 |---|---|---|---|
-|`OFTL_HTTPURL_ISO20022ADAP`|Base URL for ISO 2022 adapter service|No|`http://localhost:8082/iso2022`|
+|`OFTL_HTTPURL_ISO20022ADAP`|Base URL for ISO 2022 adapter service|No|`http://localhost:8082/adapter/iso20022/v1`|
 |`OFTL_HTTPURL_ISO20022TIMEOUT`|HTTP timeout in seconds for ISO 20022 adapter calls|No|`5`|
 
 ### 5.3 HTTP Variables (paytrace-payment-processor)
 
-These variables define default outbound HTTP header values used when the payment
+These variables define default outbound HTTP header values used when the payment/v1
 processor invokes downstream services. Sensitive credentials must use the
 `_SECRET` suffix.
 
@@ -254,7 +254,7 @@ Notes:
 ## 6. Example Full `.env` Template
 
 ```bash
-OFTL_SCA_CONTEXT_ROOT="/sca"
+OFTL_SCA_CONTEXT_ROOT="/adapter/iso20022"
 OFTL_SCA_VERSION="1"
 OFTL_SCA_HOST="0.0.0.0"
 OFTL_SCA_PORT="8081"
