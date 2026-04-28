@@ -3,6 +3,7 @@
 |Event Code|Type  | Source | Topic Address
 |--|--|--|--|
 |EV001  |files.csv.loaded  |paytrace-file-ingest-csv |`files.csv.loaded`
+|EV002  |files.csv.error  |paytrace-file-ingest-csv |`files.csv.error`
 
 # Event Format
 ```json
