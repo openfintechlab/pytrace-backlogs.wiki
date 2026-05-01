@@ -4,6 +4,7 @@
 |--|--|--|--|
 |EV001  |files.csv.loaded  |paytrace-file-ingest-csv |`files.csv.loaded`
 |EV002  |files.csv.error  |paytrace-file-ingest-csv |`files.csv.error`
+|EV003  |payment.row.processed  |paytrace-payment-processor |`payment.row.processed`
 
 # Event Format
 ```json
