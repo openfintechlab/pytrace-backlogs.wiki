@@ -143,9 +143,13 @@ Examples:
 
 ```text
 openfintechlab/paytrace-orchestrator
-openfintechlab/paytrace-file-ingest-csv
+openfintechlab/paytrace-file-ingest
 openfintechlab/paytrace-payment-processor
 ```
+
+Repository naming exceptions:
+
+- `paytrace-file-ingest-csv` publishes to `openfintechlab/paytrace-file-ingest`.
 
 For `paytrace-orchestrator`, the current published repository is:
 
