@@ -86,8 +86,11 @@ Different projects use different subsets of these variables. For example:
   metadata, PostgreSQL, and RabbitMQ variables.
 - `paytrace-file-ingest-csv` uses logging, service metadata, PostgreSQL, CSV
   file watcher, and RabbitMQ variables.
+- `paytrace-orchestrator` uses logging, PostgreSQL, RabbitMQ saga subscription,
+  and response CSV generation variables.
 - `paytrace-adapter-iso2022` uses logging, service metadata (including request
   timeout), and PostgreSQL variables.
+- `paytrace-e2e-tests` uses PostgreSQL and `OFTL_E2E_*` variables.
 
 The service-specific variables fall into these functional groups:
 
@@ -176,6 +179,13 @@ read behavior.
 |`OFTL_RABITMQ_MESSAGE_PERSISTENT`|Whether published messages should be persistent|No|`true`|
 |`OFTL_RABITMQ_PUBLISH_MANDATORY`|Whether publishing should use the AMQP mandatory flag|No|`false`|
 |`OFTL_RABITMQ_REQUEST_QUEUE`|Target request queue for CSV payment messages|No|`ISO.PAYMENTS.CSV.REQ`|
+|`OFTL_RABITMQ_PUBEVENT_EXCHANGE`|Topic exchange used by file ingest for EV001/EV002|No|`paytrace.events`|
+|`OFTL_RABITMQ_PUBEVENT_EV001`|Routing key for file-loaded events|No|`files.csv.loaded`|
+|`OFTL_RABITMQ_PUBEVENT_EV002`|Routing key for source-row failure events|No|`files.csv.row.failed`|
+|`OFTL_RABITMQ_PUBEVENT_EV003`|Routing key for payment-row processed events|No|`payment.row.processed`|
+|`OFTL_RABITMQ_SAGA_EXCHANGE`|Topic exchange used by orchestrator and EV003 publisher|No|`paytrace.events`|
+|`OFTL_RABITMQ_SAGA_REQUEST_QUEUE`|Queue bound by the orchestrator to business event topics|No|`OFTL.SAGA.REQ`|
+|`OFTL_RABITMQ_SAGA_SUSCRIBED_TO`|Routing keys subscribed by orchestrator; JSON array or comma-separated list|No|`files.csv.loaded,files.csv.row.failed,payment.row.processed`|
 
 Notes:
 
@@ -189,6 +199,12 @@ Notes:
 - `paytrace-payment-processor` consumes from domestic and cross-border queues
   and uses `OFTL_RABITMQ_CONN_RETRYCOUNT` to decide when to exit after repeated
   connection failures.
+- `paytrace-file-ingest-csv` publishes EV001 and EV002 through
+  `OFTL_RABITMQ_PUBEVENT_EXCHANGE`.
+- `paytrace-payment-processor` publishes EV003 through
+  `OFTL_RABITMQ_SAGA_EXCHANGE`.
+- `paytrace-orchestrator` binds `OFTL_RABITMQ_SAGA_REQUEST_QUEUE` to
+  `OFTL_RABITMQ_SAGA_EXCHANGE` using `OFTL_RABITMQ_SAGA_SUSCRIBED_TO`.
 - Exchange-related settings and `OFTL_RABITMQ_REQUEST_QUEUE` are generic
   RabbitMQ variables that may apply to other services, but they are not
   currently read by `paytrace-payment-processor`.
@@ -229,7 +245,26 @@ Notes:
 |`OFTL_HTTPURL_ISO20022ADAP`|Base URL for ISO 2022 adapter service|No|`http://localhost:8082/adapter/iso20022/v1`|
 |`OFTL_HTTPURL_ISO20022TIMEOUT`|HTTP timeout in seconds for ISO 20022 adapter calls|No|`5`|
 
-### 5.3 HTTP Variables (paytrace-payment-processor)
+### 5.3 Orchestrator Variables (paytrace-orchestrator)
+
+|Variable|Description|Required|Default / Example|
+|---|---|---|---|
+|`OFTL_FWCSV_RESPONSE_DIR`|Directory where completed response CSV files are written|No|`fwcsv/response`|
+|`OFTL_ORCHESTRATOR_COMPLETION_WAIT_SECONDS`|Maximum wait while checking whether a file has reached terminal row status|No|`5`|
+|`OFTL_ORCHESTRATOR_COMPLETION_POLL_SECONDS`|Polling interval during file completion checks|No|`0.5`|
+|`OFTL_RABITMQ_SAGA_EXCHANGE`|RabbitMQ topic exchange for PayTrace business events|No|`paytrace.events`|
+|`OFTL_RABITMQ_SAGA_REQUEST_QUEUE`|Orchestrator queue bound to subscribed business event routing keys|No|`OFTL.SAGA.REQ`|
+|`OFTL_RABITMQ_SAGA_SUSCRIBED_TO`|Routing keys to bind; accepts JSON arrays or comma-separated values|No|`["files.csv.loaded","files.csv.row.failed","payment.row.processed"]`|
+
+### 5.4 E2E Test Variables (paytrace-e2e-tests)
+
+|Variable|Description|Required|Default / Example|
+|---|---|---|---|
+|`OFTL_E2E_FWCSV_ROOTDIR`|Shared CSV workspace root used by e2e tests|No|`../fwcsv`|
+|`OFTL_E2E_POLL_INTERVAL_SECONDS`|Polling interval while waiting for pipeline outcomes|No|`1`|
+|`OFTL_E2E_PROCESSING_TIMEOUT_SECONDS`|Maximum wait for end-to-end processing completion|No|`180`|
+
+### 5.5 HTTP Variables (paytrace-payment-processor)
 
 These variables define default outbound HTTP header values used when the payment/v1
 processor invokes downstream services. Sensitive credentials must use the

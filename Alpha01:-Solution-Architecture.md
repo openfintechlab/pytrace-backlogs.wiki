@@ -1,5 +1,14 @@
 # PayTrace – C4 Context Diagram (Level 1)
 
+> Current implementation note: this page includes the broader target container
+> model. The local workspace reviewed on 2026-07-10 currently has runnable
+> projects for CSV ingest, payment processing, orchestration, ISO 20022 adapter,
+> SCA service template, e2e tests, deployment, and infrastructure snippets.
+> `paytrace-tracker` is still represented as a target architecture component,
+> and completed response CSV generation currently lives in
+> `paytrace-orchestrator`; `paytrace-response-writer` is a worker scaffold with a
+> minimal RabbitMQ handler.
+
 ```mermaid
 flowchart LR
     %% People
